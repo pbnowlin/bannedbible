@@ -377,12 +377,13 @@ function hideSuggestions() {
 }
 
 function highlightMatch(text, query) {
-  if (!query) return text;
-  
-  const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const safeText = escapeHtml(String(text));
+  if (!query) return safeText;
+  const safeQuery = escapeHtml(String(query));
+  const escapedQuery = safeQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!escapedQuery) return safeText;
   const regex = new RegExp(`(${escapedQuery})`, 'gi');
-  
-  return text.replace(regex, '<mark>$1</mark>');
+  return safeText.replace(regex, '<mark>$1</mark>');
 }
 
 function performSearch(query) {
