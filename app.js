@@ -48,6 +48,24 @@ const nextBtns = [
   document.getElementById('next-btn-bottom')
 ].filter(Boolean);
 
+function readStorageItem(storageName, key) {
+  try {
+    const storage = window[storageName];
+    return storage ? storage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStorageItem(storageName, key, value) {
+  try {
+    const storage = window[storageName];
+    if (storage) storage.setItem(key, value);
+  } catch {
+    // Storage can be unavailable, blocked, or full; keep the reader usable.
+  }
+}
+
 async function init() {
   if (!bookSelect || !chapterSelect || !verseContainer) {
     console.error('Required page elements are missing.');
@@ -134,7 +152,7 @@ function setupThemeToggle() {
   if (!themeToggle) return;
 
   // Check for a saved theme preference, defaulting to dark mode.
-  const savedTheme = localStorage.getItem('theme');
+  const savedTheme = readStorageItem('localStorage', 'theme');
   const initialTheme = savedTheme || 'dark';
 
   applyTheme(initialTheme);
@@ -143,7 +161,7 @@ function setupThemeToggle() {
     const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
     applyTheme(newTheme);
-    localStorage.setItem('theme', newTheme);
+    writeStorageItem('localStorage', 'theme', newTheme);
   });
 
 }
@@ -178,7 +196,7 @@ function setupPrivacyDialog() {
 }
 
 function setupScriptureTextSize() {
-  const savedSize = Number(localStorage.getItem('scriptureTextSize'));
+  const savedSize = Number(readStorageItem('localStorage', 'scriptureTextSize'));
   const initialSize = savedSize > 0 ? savedSize : DEFAULT_SCRIPTURE_TEXT_SIZE;
   applyScriptureTextSize(initialSize);
 
@@ -202,7 +220,7 @@ function applyScriptureTextSize(size) {
     '--verse-font-size',
     `${currentScriptureTextSize}rem`
   );
-  localStorage.setItem('scriptureTextSize', String(currentScriptureTextSize));
+  writeStorageItem('localStorage', 'scriptureTextSize', String(currentScriptureTextSize));
 
   if (scriptureSizeDecrease) {
     scriptureSizeDecrease.disabled = currentScriptureTextSize <= MIN_SCRIPTURE_TEXT_SIZE;
